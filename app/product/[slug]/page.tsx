@@ -1,15 +1,17 @@
-import Image from "next/image";
+import { Suspense } from "react";
 import type { Metadata } from "next";
 import { notFound } from "next/navigation";
 import { BadgeCheck, Clock, CreditCard, Truck } from "lucide-react";
 import { getCategory } from "@/lib/data/categories";
-import { getProduct, productImage, products, productsByCategory } from "@/lib/data/products";
+import { getProduct, products, productsByCategory } from "@/lib/data/products";
 import { formatKES } from "@/lib/format";
 import Container from "@/components/ui/Container";
 import PageHeader from "@/components/ui/PageHeader";
 import SectionHeading from "@/components/ui/SectionHeading";
 import ProductRow from "@/components/product/ProductRow";
 import ProductPurchase from "@/components/product/ProductPurchase";
+import ProductImage from "@/components/product/ProductImage";
+import { ProductDetailSkeleton } from "@/components/ui/Skeletons";
 
 export function generateStaticParams() {
   return products.map((p) => ({ slug: p.slug }));
@@ -33,7 +35,16 @@ const perks = [
   { Icon: CreditCard, label: "M-Pesa, card or cash" },
 ];
 
-export default async function ProductPage({ params }: PageProps<"/product/[slug]">) {
+export default function ProductPage({ params }: PageProps<"/product/[slug]">) {
+  // Static shell renders instantly; the slug-dependent content streams in.
+  return (
+    <Suspense fallback={<ProductDetailSkeleton />}>
+      <ProductContent params={params} />
+    </Suspense>
+  );
+}
+
+async function ProductContent({ params }: { params: PageProps<"/product/[slug]">["params"] }) {
   const { slug } = await params;
   const product = getProduct(slug);
   if (!product) notFound();
@@ -60,8 +71,10 @@ export default async function ProductPage({ params }: PageProps<"/product/[slug]
       </div>
       <Container className="py-4 md:py-10">
         <div className="grid gap-6 md:grid-cols-2 md:gap-10 lg:gap-16">
-          <div className="relative aspect-[3/4] overflow-hidden rounded-3xl border border-line md:sticky md:top-32 md:self-start">
-            <Image src={productImage(product)} alt={product.name} fill unoptimized priority className="object-cover" />
+          <div className="md:sticky md:top-32 md:self-start">
+            <div className="relative aspect-[3/4] overflow-hidden rounded-3xl border border-line">
+              <ProductImage product={product} eager sizes="(min-width: 768px) 50vw, 100vw" />
+            </div>
           </div>
 
           <div>

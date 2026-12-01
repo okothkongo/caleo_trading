@@ -1,12 +1,12 @@
-import Image from "next/image";
 import Link from "next/link";
 import { getCategory } from "@/lib/data/categories";
-import { productImage, type Product } from "@/lib/data/products";
+import type { Product } from "@/lib/data/products";
+import ProductImage from "./ProductImage";
 import { discountPercent } from "@/lib/format";
 import Price from "./Price";
 import AddToCartButton from "./AddToCartButton";
 
-export default function ProductCard({ product }: { product: Product }) {
+export default function ProductCard({ product, eager = false }: { product: Product; eager?: boolean }) {
   const v = product.variants[0];
   const off = discountPercent(v.price, v.compareAt);
   const isNew = product.tags.includes("new");
@@ -15,13 +15,11 @@ export default function ProductCard({ product }: { product: Product }) {
   return (
     <article className="group flex h-full flex-col overflow-hidden rounded-2xl border border-line bg-surface transition-colors hover:border-gold/50">
       <Link href={`/product/${product.slug}`} className="relative block aspect-[3/4] overflow-hidden">
-        <Image
-          src={productImage(product)}
-          alt={product.name}
-          fill
-          unoptimized
+        <ProductImage
+          product={product}
+          eager={eager}
           sizes="(min-width: 1280px) 20vw, (min-width: 768px) 33vw, 50vw"
-          className="object-cover transition-transform duration-500 group-hover:scale-105"
+          className="transition-transform duration-500 group-hover:scale-105"
         />
         <div className="absolute top-2 left-2 flex flex-col gap-1">
           {off > 0 && <span className="rounded-full bg-sale px-2 py-0.5 text-[0.65rem] font-bold text-white">-{off}%</span>}

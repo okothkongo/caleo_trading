@@ -1,11 +1,12 @@
 "use client";
 
-import Image from "next/image";
 import Link from "next/link";
 import { Minus, Plus, ShoppingBag, Trash2 } from "lucide-react";
 import { cartCount, cartSubtotal, useCart } from "@/lib/store/cart";
 import { useUI } from "@/lib/store/ui";
 import { formatKES } from "@/lib/format";
+import { getProduct } from "@/lib/data/products";
+import ProductImage from "@/components/product/ProductImage";
 import Drawer from "@/components/ui/Drawer";
 import { Button, buttonClass } from "@/components/ui/Button";
 
@@ -51,15 +52,8 @@ export default function CartDrawer() {
         <ul className="divide-y divide-line">
           {items.map((item) => (
             <li key={item.key} className="flex gap-3 p-4">
-              <Link href={`/product/${item.slug}`} onClick={close} className="shrink-0">
-                <Image
-                  src={`/images/products/${item.category}.svg`}
-                  alt={item.name}
-                  width={64}
-                  height={84}
-                  unoptimized
-                  className="rounded-lg"
-                />
+              <Link href={`/product/${item.slug}`} onClick={close} className="relative h-[84px] w-16 shrink-0 overflow-hidden rounded-lg">
+                <ProductImage product={getProduct(item.slug) ?? item} sizes="64px" />
               </Link>
               <div className="min-w-0 flex-1">
                 <Link href={`/product/${item.slug}`} onClick={close} className="line-clamp-2 text-sm font-medium hover:text-gold">

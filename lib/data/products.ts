@@ -14,6 +14,12 @@ export type Product = {
   variants: Variant[];
   tags: ProductTag[];
   description: string;
+  /** Real product photo in /public; falls back to the category placeholder. */
+  image?: string;
+  /** CSS object-position used to frame the bottle when the photo is cropped. */
+  imagePosition?: string;
+  /** Zoom into one part of a shared photo: x/y are the 0–1 point to centre (within the cropped frame). */
+  imageFocus?: { x: number; y: number; zoom: number };
 };
 
 type Seed = Omit<Product, "id" | "slug" | "description"> & { description?: string };
@@ -25,10 +31,11 @@ const seeds: Seed[] = [
   // Whisky
   { name: "Johnnie Walker Black Label", brand: "Johnnie Walker", category: "whisky", abv: 40, origin: "Scotland", tags: ["top-pick"], variants: [{ size: "750 ml", price: 4500 }, { size: "1 L", price: 4999 }] },
   { name: "Jameson Irish Whiskey", brand: "Jameson", category: "whisky", abv: 40, origin: "Ireland", tags: ["top-pick", "offer"], variants: [{ size: "750 ml", price: 3200, compareAt: 3500 }, { size: "1 L", price: 3999 }] },
-  { name: "Jack Daniel's Old No. 7", brand: "Jack Daniel's", category: "whisky", abv: 40, origin: "USA", tags: ["top-pick"], variants: [{ size: "700 ml", price: 4500 }, { size: "1 L", price: 4999 }, { size: "3 L", price: 19999 }] },
+  { name: "Jack Daniel's Old No. 7", brand: "Jack Daniel's", category: "whisky", abv: 40, origin: "USA", tags: ["top-pick"], image: "/images/photos/jack-daniels.jpg", imagePosition: "30% 50%", variants: [{ size: "700 ml", price: 4500 }, { size: "1 L", price: 4999 }, { size: "3 L", price: 19999 }] },
   { name: "Glenfiddich 12 Year Old", brand: "Glenfiddich", category: "whisky", abv: 40, origin: "Scotland", tags: ["new"], variants: [{ size: "750 ml", price: 7999 }] },
   { name: "Singleton 12 Year Old", brand: "Singleton", category: "whisky", abv: 40, origin: "Scotland", tags: ["offer"], variants: [{ size: "750 ml", price: 5999, compareAt: 6800 }] },
-  { name: "Monkey Shoulder", brand: "Monkey Shoulder", category: "whisky", abv: 40, origin: "Scotland", tags: [], variants: [{ size: "700 ml", price: 5499 }] },
+  { name: "Monkey Shoulder", brand: "Monkey Shoulder", category: "whisky", abv: 40, origin: "Scotland", tags: ["top-pick"], image: "/images/photos/monkey-shoulder.jpg", imagePosition: "78% 50%", variants: [{ size: "700 ml", price: 5499 }] },
+  { name: "Glenmorangie 13 Year Old Cognac Cask Finish", brand: "Glenmorangie", category: "whisky", abv: 46, origin: "Scotland", tags: ["new", "top-pick"], image: "/images/photos/glenmorangie-13-cognac-cask.jpg", imagePosition: "22% 50%", variants: [{ size: "700 ml", price: 12999 }], description: "A Highland single malt from Glenmorangie's Barrel Select Release, finished in cognac casks for 13 years. Rich honey, orange and toasted almond, non chill-filtered at 46% ABV." },
   { name: "Nikka Days", brand: "Nikka", category: "whisky", abv: 40, origin: "Japan", tags: ["new"], variants: [{ size: "700 ml", price: 8999 }] },
   // Gin
   { name: "Gordon's London Dry Gin", brand: "Gordon's", category: "gin", abv: 37.5, origin: "England", tags: ["offer"], variants: [{ size: "750 ml", price: 2499, compareAt: 2799 }] },
@@ -54,7 +61,10 @@ const seeds: Seed[] = [
   { name: "Rémy Martin VSOP", brand: "Rémy Martin", category: "cognac-brandy", abv: 40, origin: "France", tags: [], variants: [{ size: "700 ml", price: 8999 }] },
   { name: "Viceroy 5 Year Old Brandy", brand: "Viceroy", category: "cognac-brandy", abv: 43, origin: "South Africa", tags: ["offer"], variants: [{ size: "750 ml", price: 1799, compareAt: 2100 }] },
   // Wine
-  { name: "4th Street Sweet Rosé", brand: "4th Street", category: "wine", abv: 7.5, origin: "South Africa", tags: ["top-pick", "offer"], variants: [{ size: "750 ml", price: 1499, compareAt: 1799 }, { size: "5 L", price: 4999 }] },
+  { name: "4th Street Sweet Rosé", brand: "4th Street", category: "wine", abv: 7.5, origin: "South Africa", tags: ["top-pick", "offer"], image: "/images/photos/4th-street-wines.jpg", imagePosition: "0% 50%", imageFocus: { x: 0.29, y: 0.45, zoom: 1.45 }, variants: [{ size: "750 ml", price: 1499, compareAt: 1799 }, { size: "5 L", price: 4999 }] },
+  { name: "4th Street Sweet Red", brand: "4th Street", category: "wine", abv: 7.5, origin: "South Africa", tags: ["top-pick"], image: "/images/photos/4th-street-wines.jpg", imagePosition: "50% 50%", imageFocus: { x: 0.5, y: 0.45, zoom: 1.45 }, variants: [{ size: "750 ml", price: 1499 }, { size: "5 L", price: 4999 }] },
+  { name: "4th Street Sweet White", brand: "4th Street", category: "wine", abv: 7.5, origin: "South Africa", tags: ["new"], image: "/images/photos/4th-street-wines.jpg", imagePosition: "100% 50%", imageFocus: { x: 0.72, y: 0.45, zoom: 1.45 }, variants: [{ size: "750 ml", price: 1499 }, { size: "5 L", price: 4999 }] },
+  { name: "Rosso Nobile Marzipan", brand: "Rosso Nobile", category: "wine", abv: 10, origin: "Germany", tags: ["new", "offer"], image: "/images/photos/rosso-nobile-marzipan.jpg", imagePosition: "50% 50%", variants: [{ size: "750 ml", price: 1899, compareAt: 2199 }], description: "A smooth, sweet red wine infused with marzipan almond flavour. Serve slightly chilled or warmed — a crowd favourite for dessert and gifting." },
   { name: "Nederburg Cabernet Sauvignon", brand: "Nederburg", category: "wine", abv: 13.5, origin: "South Africa", tags: [], variants: [{ size: "750 ml", price: 1899 }] },
   { name: "Casillero del Diablo Merlot", brand: "Concha y Toro", category: "wine", abv: 13.5, origin: "Chile", tags: ["new"], variants: [{ size: "750 ml", price: 2199 }] },
   { name: "Star of Africa Pinotage", brand: "Star of Africa", category: "wine", abv: 13, origin: "South Africa", tags: ["offer"], variants: [{ size: "750 ml", price: 1450, compareAt: 1650 }] },
@@ -66,7 +76,7 @@ const seeds: Seed[] = [
   // Liqueur
   { name: "Baileys Original Irish Cream", brand: "Baileys", category: "liqueur", abv: 17, origin: "Ireland", tags: ["top-pick"], variants: [{ size: "750 ml", price: 2999 }, { size: "1 L", price: 3699 }] },
   { name: "Amarula Cream", brand: "Amarula", category: "liqueur", abv: 17, origin: "South Africa", tags: ["offer"], variants: [{ size: "750 ml", price: 2399, compareAt: 2700 }] },
-  { name: "Jägermeister", brand: "Jägermeister", category: "liqueur", abv: 35, origin: "Germany", tags: [], variants: [{ size: "700 ml", price: 3499 }] },
+  { name: "Jägermeister", brand: "Jägermeister", category: "liqueur", abv: 35, origin: "Germany", tags: ["top-pick"], image: "/images/photos/jagermeister.jpg", imagePosition: "78% 50%", variants: [{ size: "700 ml", price: 3499 }] },
   // Beer & cider
   { name: "Tusker Lager (6-pack cans)", brand: "Tusker", category: "beer-cider", abv: 4.2, origin: "Kenya", tags: ["top-pick"], variants: [{ size: "6 × 500 ml", price: 1399 }] },
   { name: "Heineken (6-pack cans)", brand: "Heineken", category: "beer-cider", abv: 5, origin: "Netherlands", tags: ["offer"], variants: [{ size: "6 × 330 ml", price: 1599, compareAt: 1799 }] },
@@ -95,7 +105,8 @@ export const products: Product[] = seeds.map((s, i) => ({
 export const getProduct = (slug: string) => products.find((p) => p.slug === slug);
 export const productsByCategory = (slug: string) => products.filter((p) => p.category === slug);
 export const productsByTag = (tag: ProductTag) => products.filter((p) => p.tags.includes(tag));
-export const productImage = (p: Pick<Product, "category">) => `/images/products/${p.category}.svg`;
+export const productImage = (p: { category: string; image?: string }) => p.image ?? `/images/products/${p.category}.svg`;
+export const isPlaceholderImage = (src: string) => src.endsWith(".svg");
 
 export const minPrice = (p: Product) => Math.min(...p.variants.map((v) => v.price));
 export const brands = Array.from(new Set(products.map((p) => p.brand))).sort();

@@ -1,4 +1,5 @@
 import Image from "next/image";
+import Link from "next/link";
 import { BadgeCheck, Clock, Truck } from "lucide-react";
 import Container from "@/components/ui/Container";
 import { ButtonLink } from "@/components/ui/Button";
@@ -9,7 +10,11 @@ const chips = [
   { Icon: Clock, label: "Open late" },
 ];
 
-const bottles = ["champagne", "whisky", "cognac-brandy", "wine", "gin"] as const;
+const tiles = [
+  { href: "/product/jack-daniels-old-no-7", src: "/images/photos/jack-daniels.jpg", label: "Jack Daniel's Old No. 7", position: "30% 50%" },
+  { href: "/product/4th-street-sweet-rose", src: "/images/photos/4th-street-wines.jpg", label: "4th Street Sweet Wines", position: "50% 50%" },
+  { href: "/product/jagermeister", src: "/images/photos/jagermeister.jpg", label: "Jägermeister", position: "70% 50%" },
+];
 
 export default function Hero() {
   return (
@@ -42,25 +47,28 @@ export default function Hero() {
           </ul>
         </div>
 
-        <div aria-hidden="true" className="relative mx-auto flex w-full max-w-md items-end justify-center lg:max-w-lg">
-          {bottles.map((b, i) => {
-            const center = i === 2;
-            const offset = Math.abs(i - 2);
-            return (
-              <div
-                key={b}
-                className="relative -mx-[3%] shrink-0 overflow-hidden rounded-2xl"
-                style={{
-                  width: `${28 - offset * 4}%`,
-                  aspectRatio: "3 / 4",
-                  zIndex: 10 - offset,
-                  opacity: center ? 1 : 0.85 - offset * 0.1,
-                }}
-              >
-                <Image src={`/images/products/${b}.svg`} alt="" fill unoptimized priority={center} className="object-cover" />
-              </div>
-            );
-          })}
+        <div className="grid h-80 grid-cols-2 grid-rows-2 gap-3 sm:h-[26rem] lg:h-[32rem]">
+          {tiles.map((t, i) => (
+            <Link
+              key={t.href}
+              href={t.href}
+              className={`group relative overflow-hidden rounded-2xl border border-gold/20 ${i === 0 ? "row-span-2" : ""}`}
+            >
+              <Image
+                src={t.src}
+                alt={t.label}
+                fill
+                sizes="(min-width: 1024px) 25vw, 50vw"
+                loading={i === 0 ? "eager" : "lazy"}
+                fetchPriority={i === 0 ? "high" : undefined}
+                style={{ objectPosition: t.position }}
+                className="object-cover transition-transform duration-700 group-hover:scale-105"
+              />
+              <span className="absolute inset-x-0 bottom-0 bg-gradient-to-t from-ink/90 to-transparent p-3 pt-10 text-xs font-semibold sm:text-sm">
+                {t.label}
+              </span>
+            </Link>
+          ))}
         </div>
       </Container>
     </section>

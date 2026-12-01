@@ -7,6 +7,7 @@ import PageHeader from "@/components/ui/PageHeader";
 import ShopBrowser from "@/components/product/ShopBrowser";
 import { productsByCategory, sortProducts } from "@/lib/data/products";
 import ProductGrid from "@/components/product/ProductGrid";
+import { PageHeaderSkeleton, ProductGridSkeleton } from "@/components/ui/Skeletons";
 
 export function generateStaticParams() {
   return categories.map((c) => ({ slug: c.slug }));
@@ -22,7 +23,25 @@ export async function generateMetadata({ params }: PageProps<"/category/[slug]">
   };
 }
 
-export default async function CategoryPage({ params }: PageProps<"/category/[slug]">) {
+export default function CategoryPage({ params }: PageProps<"/category/[slug]">) {
+  // Static shell renders instantly; the slug-dependent content streams in.
+  return (
+    <Suspense
+      fallback={
+        <>
+          <PageHeaderSkeleton />
+          <Container className="py-6 md:py-10">
+            <ProductGridSkeleton />
+          </Container>
+        </>
+      }
+    >
+      <CategoryContent params={params} />
+    </Suspense>
+  );
+}
+
+async function CategoryContent({ params }: { params: PageProps<"/category/[slug]">["params"] }) {
   const { slug } = await params;
   const category = getCategory(slug);
   if (!category) notFound();
