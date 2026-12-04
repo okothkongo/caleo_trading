@@ -27,18 +27,31 @@ jobs:
 
       - name: Verify Cloudflare credentials
         run: |
-          if [ -z "$CLOUDFLARE_API_TOKEN" ] || [ -z "$CLOUDFLARE_ACCOUNT_ID" ]; then
-            echo "::error::CLOUDFLARE_API_TOKEN or CLOUDFLARE_ACCOUNT_ID is not set"; exit 1
+          set -u
+          api() { curl -s -H "Authorization: Bearer $CLOUDFLARE_API_TOKEN" -H "Content-Type: application/json" "$@"; }
+          base="https://api.cloudflare.com/client/v4/accounts/$CLOUDFLARE_ACCOUNT_ID"
+          worker=$(node -e "const s=require('fs').readFileSync('wrangler.jsonc','utf8');console.log(s.match(/\"name\":\\s*\"([^\"]+)\"/)[1])")
+
+          accounts=$(api https://api.cloudflare.com/client/v4/accounts)
+          if [ "$(echo "$accounts" | jq '.result | length')" -gt 0 ] && ! echo "$accounts" | jq -e --arg id "$CLOUDFLARE_ACCOUNT_ID" '.result[] | select(.id==$id)' >/dev/null; then
+            echo "Accounts this token can see:"; echo "$accounts" | jq -r '.result[] | "  \(.id)  \(.name)"'
+            echo "::error::CLOUDFLARE_ACCOUNT_ID is not one of the accounts above. Set it to the account that owns '$worker'."; exit 1
           fi
-          status=$(curl -s -H "Authorization: Bearer $CLOUDFLARE_API_TOKEN" \
-            "https://api.cloudflare.com/client/v4/accounts/$CLOUDFLARE_ACCOUNT_ID/workers/scripts" \
-            -o /tmp/cf.json -w '%{http_code}')
-          if [ "$status" != "200" ]; then
-            echo "::error::Token cannot list Workers on this account (HTTP $status). It needs 'Workers Scripts: Edit' on account $CLOUDFLARE_ACCOUNT_ID."
-            npx wrangler whoami || true
+
+          if api "$base/workers/scripts" | jq -e --arg w "$worker" '.result[]? | select(.id==$w)' >/dev/null; then
+            echo "Worker '$worker' exists on this account."
+          else
+            echo "::warning::Worker '$worker' not found on this account; deploy will create it."
+          fi
+
+          # Same call that wrangler deploy makes first; needs Workers Scripts: Edit. Starts an empty upload session, deploys nothing.
+          res=$(api -X POST "$base/workers/scripts/$worker/assets-upload-session" -d '{"manifest":{}}')
+          if [ "$(echo "$res" | jq -r .success)" != "true" ]; then
+            echo "$res" | jq -c .errors
+            echo "::error::Token can read this account but cannot edit Workers. Recreate it with 'Workers Scripts: Edit' (the 'Edit Cloudflare Workers' template) on this account."
             exit 1
           fi
-          echo "Token OK for this account."
+          echo "Token has Workers edit access."
         env:
           CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
           CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
